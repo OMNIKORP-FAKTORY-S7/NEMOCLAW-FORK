@@ -2,6 +2,16 @@
   "maxSourceShapeCases": 0,
   "sourceShapeContractExceptions": [
     {
+      "file": "test/generation/post-merge-docs-v1.test.ts",
+      "test": "validates the candidate before review and publishes only the reviewed patch",
+      "category": "security"
+    },
+    {
+      "file": "test/generation/post-merge-docs-v1.test.ts",
+      "test": "runs v1 code only in the job without the inference credential",
+      "category": "security"
+    },
+    {
       "file": "test/repository/colossus-connectivity-registration.test.ts",
       "test": "keeps default-branch SSH registration non-executing",
       "category": "security"
@@ -318,7 +328,7 @@
     },
     {
       "file": "test/automation/pull-requests/pr-workflow-contract.test.ts",
-      "test": "verifies changed Hugging Face catalog references without credentials",
+      "test": "routes security guidance and model references through credential-free checks",
       "category": "security"
     },
     {

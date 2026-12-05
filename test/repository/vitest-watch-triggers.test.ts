@@ -93,8 +93,10 @@ const OPAQUE_INPUTS = [
   ".github/scripts/docker-auth-cleanup.sh",
   ".github/workflows/code-scanning.yaml",
   ".github/workflows/post-merge-docs.yaml",
+  ".github/workflows/post-merge-docs-v1.yaml",
   "tools/post-merge-docs/review-policy.yaml",
   "tools/post-merge-docs/artifact.mts",
+  "test/helpers/post-merge-docs-fixtures.ts",
   ".github/workflows/pr-review-advisor.yaml",
   "tools/pr-review-advisor/openshell-policy.yaml",
   ".github/workflows/hosted-runner-recovery.yaml",
@@ -117,6 +119,12 @@ function triggeredBy(relativePath: string): string[] {
 }
 
 describe("Vitest opaque-input watch triggers", () => {
+  it("selects the security review procedure test when its skill changes", () => {
+    expect(triggeredBy(".agents/skills/nemoclaw-maintainer-security-code-review/SKILL.md")).toEqual(
+      ["test/security/security-review-paths.test.ts"],
+    );
+  });
+
   it("selects the root network-policy schema consumer", () => {
     expect(triggeredBy("schemas/network-policy.schema.json")).toEqual([
       "test/onboarding/validate-config-schemas.test.ts",
@@ -159,6 +167,9 @@ describe("Vitest opaque-input watch triggers", () => {
     "maps YAML workflow files to the shared display-name contract [%s]",
     (workflowPath) => {
       expect(resolveVitestWatchTests(path.resolve(workflowPath))).toContain(WORKFLOW_NAME_TEST);
+      expect(resolveVitestWatchTests(path.resolve(workflowPath))).toContain(
+        "test/automation/pull-requests/pr-workflow-contract.test.ts",
+      );
     },
   );
 
@@ -318,6 +329,7 @@ describe("Vitest opaque-input watch triggers", () => {
       "test/agents/deepagents/dcode-base-image-workflow.test.ts",
     ]);
     expect(triggeredBy(".github/workflows/managed-images.yaml")).toEqual([
+      "test/inference/managed/hermes-policy-cleanup-workflow.test.ts",
       "test/inference/managed/managed-image-discord-workflow-boundary.test.ts",
       "test/e2e/support/managed-podman-docker-guard.test.ts",
       "test/inference/managed/managed-image-mcp-bridge-publication.test.ts",
@@ -395,12 +407,19 @@ describe("Vitest opaque-input watch triggers", () => {
     ]);
     expect(triggeredBy(".github/workflows/post-merge-docs.yaml")).toEqual([
       "test/generation/post-merge-docs.test.ts",
+      "test/generation/post-merge-docs-v1.test.ts",
+    ]);
+    expect(triggeredBy(".github/workflows/post-merge-docs-v1.yaml")).toEqual([
+      "test/generation/post-merge-docs.test.ts",
+      "test/generation/post-merge-docs-v1.test.ts",
     ]);
     expect(triggeredBy("tools/post-merge-docs/review-policy.yaml")).toEqual([
       "test/generation/post-merge-docs.test.ts",
+      "test/generation/post-merge-docs-v1.test.ts",
     ]);
     expect(triggeredBy("tools/post-merge-docs/artifact.mts")).toEqual([
       "test/generation/post-merge-docs.test.ts",
+      "test/generation/post-merge-docs-v1.test.ts",
     ]);
     expect(triggeredBy(".github/workflows/pr-review-advisor.yaml")).toEqual([
       "test/e2e/support/pr-review-advisor-workflow-boundary.test.ts",
